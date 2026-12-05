@@ -27,16 +27,6 @@
   pointer-events: none;
 }
 
-/* Phase 02B: empty, aria-hidden spacers inserted between the scenes while 3D is active, so the camera flight
-   is seen in full between two blocks of text. Height = --ugh-rw viewport heights (set by scroll-story.js). */
-.ugh3d-runway {
-  display: block;
-  width: 100%;
-  height: calc(var(--ugh-rw, 0.8) * 100vh);
-  height: calc(var(--ugh-rw, 0.8) * 100svh);
-  pointer-events: none;
-}
-
 /* WebGL running: the 3D particles replace the CSS dust. */
 html.ugh3d-active .ambient__dust {
   display: none;

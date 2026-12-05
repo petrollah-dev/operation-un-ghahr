@@ -113,9 +113,6 @@ export function createParticles(cfg, colors) {
   points.frustumCulled = false; // positions are displaced in the shader
 
   let count = cfg.count.desktop;
-  let viewH = 1; // buffer height, kept to re-derive the size scale when the story changes the fov
-  const cDust = new THREE.Color(colors.goldSoft);
-  const cWarm = new THREE.Color(colors.ivory);
 
   return {
     points,
@@ -135,22 +132,10 @@ export function createParticles(cfg, colors) {
      * @param {{bufferHeight:number, fov:number, aspect:number, mobile:boolean}} view
      */
     setViewport(view) {
-      viewH = view.bufferHeight;
       material.uniforms.uScale.value = view.bufferHeight / (2 * Math.tan((view.fov * Math.PI) / 360));
       material.uniforms.uXScale.value = Math.min(1, Math.max(cfg.minXScale, view.aspect / (16 / 9)));
       count = view.mobile ? cfg.count.mobile : cfg.count.desktop;
       geometry.setDrawRange(0, count);
-    },
-
-    /** Phase 02B: the story changes the fov while scrolling; keep the world-space point size constant. */
-    setFov(fov) {
-      material.uniforms.uScale.value = viewH / (2 * Math.tan((fov * Math.PI) / 360));
-    },
-
-    /** Phase 02B: scene mood. dust = opacity multiplier, warm 0..1 shifts the colour toward ivory-warm. */
-    setMood(m) {
-      material.uniforms.uOpacity.value = Math.min(1, cfg.opacity * Math.max(0, m.dust === undefined ? 1 : m.dust));
-      material.uniforms.uColor.value.copy(cDust).lerp(cWarm, Math.min(1, Math.max(0, m.warm || 0)) * 0.6);
     }
   };
 }

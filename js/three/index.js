@@ -9,21 +9,17 @@
  * Contract: docs/05-INTEGRATION-CONTRACT.md. This layer never reads or
  * mutates experience state. Phase 02 listens to the documented `ugh:*` events
  * (see choreography.js) and only moves the 3D camera / depth props.
- * Phase 02B: while the page scrolls, the scroll position drives the camera (scroll-story.js).
- * The only DOM write is a handful of empty aria-hidden spacers between the scenes (removed on fallback/dispose).
  * It dispatches only the optional `ugh:3d-ready`.
  */
 import { CONFIG } from "./three-config.js"; // pure data, no Three.js
 import { createChoreographer } from "./choreography.js"; // listens to ugh:* events, no Three.js
-import { createScrollStory } from "./scroll-story.js"; // Phase 02B: scroll position -> pose, no Three.js
 
-const API_VERSION = CONFIG.apiVersion; // "1.2.0-phase02b"
+const API_VERSION = CONFIG.apiVersion; // "1.1.0-phase02"
 const root = document.documentElement;
 const choreography = createChoreographer(); // starts listening now: `intro` is announced before 3D is ready
 
 let status = "initializing"; // initializing | ready | fallback | disposed
 let world = null;
-let story = null; // Phase 02B scroll story (also owns the inserted runway spacers)
 let settle;
 const readyPromise = new Promise(function (resolve) { settle = resolve; });
 let warned = false;
@@ -43,7 +39,6 @@ function enterFallback(reason, err) {
   choreography.destroy();
   const layer = document.querySelector(".ugh3d-layer");
   if (layer && layer.parentNode) layer.parentNode.removeChild(layer);
-  if (story) { try { story.destroy(); } catch (e) { /* already failing */ } story = null; }
   if (world) { try { world.dispose(); } catch (e) { /* already failing */ } world = null; }
   settle(null);
 }
@@ -79,22 +74,7 @@ function boot() {
           root.classList.remove("ugh3d-context-lost");
         }
       });
-      // Phase 02B: scroll story first (it measures the DOM and inserts the runways), then the choreographer.
-      // If the page does not have the expected sections the camera keeps the Phase 02 preset behaviour.
-      try {
-        story = createScrollStory(CONFIG.story, CONFIG.cinematography, CONFIG.camera);
-        if (story.init() && world.director.setStory(story)) {
-          story.onDirty(function () { world.requestRender(); });
-        } else {
-          story.destroy();
-          story = null;
-        }
-      } catch (e) {
-        if (story) { try { story.destroy(); } catch (e2) { /* ignore */ } }
-        story = null;
-        console.warn("[Ugh3D] scroll story unavailable, using scene presets (" + (e && e.message || e) + ")");
-      }
-      choreography.attach(world.director); // before the first frame: camera starts at the story pose (or the intro preset)
+      choreography.attach(world.director); // before the first frame: camera starts at the intro pose
       status = "ready";
       root.classList.add("ugh3d-active");
       const layer = canvas.parentElement;
@@ -179,12 +159,6 @@ const api = {
   /** Phase 02. @returns {boolean} true while a preset move or scroll parallax is in progress. */
   isCameraMoving() { return world ? world.director.isMoving() : false; },
 
-  /**
-   * Phase 02B. @returns {object|null} scroll-story diagnostics: {mode: "scroll"|"presets", y, smoothedY, scene, progress,
-   * ignite, forgiven, override, stops:[{id,scene,y}], maxScroll, runways, ...}; null when not ready.
-   */
-  getStoryState() { return world ? world.director.getStory() : null; },
-
   /** @returns {object|null} diagnostics: size, pixelRatio, profile, renderMode, particleCount, frames, drawCalls… */
   getInfo() { return world ? world.getInfo() : null; },
 
@@ -193,7 +167,6 @@ const api = {
     if (status === "disposed") return;
     const wasReady = status === "ready";
     choreography.destroy();
-    if (story) { story.destroy(); story = null; }
     if (world) { world.dispose(); world = null; }
     const layer = document.querySelector(".ugh3d-layer");
     if (layer && layer.parentNode) layer.parentNode.removeChild(layer);

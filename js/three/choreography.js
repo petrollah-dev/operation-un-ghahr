@@ -20,14 +20,6 @@
  * the app's scroll observer announces them again, and scrolling back up to an earlier scene
  * (the app never announces a scene "going back").
  *
- * Phase 02B — SCROLL STORY MODE. When the director runs a scroll story (see scroll-story.js) the scroll
- * position is the only driver of the camera path, so the events no longer choose a pose:
- *   ugh:scene-change / ugh:instagram-reveal   ignored for the camera (the scroll position already says where we are)
- *   ugh:forgiven                              director.accent("forgiven"): warm light + flare on top of the path
- *   ugh:reset                                 director.accent("reset"): warmth back to cool; the app scrolls to the top
- *   ugh:rejection-step                        still ignored (Phase 03)
- * and viewport reconciliation is switched off (nothing to reconcile: the pose is a function of the scroll).
- *
  * This module only calls the camera director. It never writes DOM content, state, buttons or
  * text. It reads scroll position and the bounding boxes of `section[data-scene]` (read-only).
  */
@@ -46,7 +38,6 @@ export function createChoreographer() {
   const bound = [];
 
   function want(name) {
-    if (director && director.isStory && director.isStory()) return; // scroll story: the viewport decides the scene
     if (director) director.play(name);
     else {
       intent = name;
@@ -63,15 +54,9 @@ export function createChoreographer() {
     const scene = e && e.detail && e.detail.scene;
     if (typeof scene === "string" && VALID[scene] === 1) want(scene);
   });
-  on("ugh:forgiven", function () {
-    if (director && director.isStory && director.isStory()) director.accent("forgiven");
-    else want("success");
-  });
+  on("ugh:forgiven", function () { want("success"); });
   on("ugh:instagram-reveal", function () { want("instagram"); });
-  on("ugh:reset", function () {
-    if (director && director.isStory && director.isStory()) director.accent("reset");
-    else want("intro");
-  });
+  on("ugh:reset", function () { want("intro"); });
 
   /** Name of the scene section covering most of the viewport, or null if none clearly does. */
   function dominantSection() {
@@ -110,22 +95,15 @@ export function createChoreographer() {
     /** Called once the world exists. Applies the scene the visitor is already in. */
     attach(dir) {
       director = dir;
-      const story = !!(director.isStory && director.isStory());
       scrollHandler = function () {
         if (!director) return;
-        director.markScrollDirty(); // only raises a flag (+ requests a frame); the position is read once per frame
-        if (story) return; // no timers, no reconciliation: the pose follows the scroll position directly
+        director.markScrollDirty();
         if (idleTimer) clearTimeout(idleTimer);
         idleTimer = setTimeout(reconcile, IDLE_MS);
       };
       window.addEventListener("scroll", scrollHandler, { passive: true });
       director.setScrollSource(readScrollProgress);
 
-      if (story) {
-        // A forgiven/reset announced before the world existed: forgiven wins only if it was the last word.
-        if (intent === "success") director.accent("forgiven");
-        return;
-      }
       if (intent === null || (intent === "intro" && !touched)) {
         director.play("intro", { fromStart: true }); // opening dolly-in
       } else {

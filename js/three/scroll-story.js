@@ -10,12 +10,15 @@
  *      two poses; C1 = no speed jump at a stop; two equal neighbouring poses = a calm dwell.
  *
  * Pose channels (see CH): camera az/r/y/tx/ty/tz/fov/roll and the mood channels
- * spread/glow/warm/key/fog/dust/ev/halo/dock consumed by the environment, lights and particles.
+ * spread/glow/warm/key/fog/dust/ev/halo/dock consumed by the environment, lights and particles,
+ * plus the Phase 03 object channels evStep (evidence card flights), holo (hologram convergence) and
+ * phone (phone entrance). Object channels are NOT scaled by the mobile / reduced-motion factor:
+ * they say WHERE an object is, and where it is must not depend on the viewport.
  *
  * The DOM is only READ here (getBoundingClientRect on measure, never on scroll). The one write is the
  * insertion of empty `aria-hidden` runway spacers between the scenes, removed again on destroy().
  */
-export const CH = ["az", "r", "y", "tx", "ty", "tz", "fov", "roll", "spread", "glow", "warm", "key", "fog", "dust", "ev", "halo", "dock"];
+export const CH = ["az", "r", "y", "tx", "ty", "tz", "fov", "roll", "spread", "glow", "warm", "key", "fog", "dust", "ev", "halo", "dock", "evStep", "holo", "phone", "warm2"];
 const N_CH = CH.length;
 const IDX = {};
 CH.forEach(function (n, i) { IDX[n] = i; });

@@ -7,10 +7,6 @@
  * Phase 02: a few hairline "prop" frames at different depths (parallax cues) and
  * `setPose({spread, glow})`, which the camera director calls while a scene
  * transition runs. Nothing animates on its own.
- *
- * Phase 02B (cfg.story): a flight corridor of hairline gates, a faint floor grid, three
- * "evidence" frames that light up with scroll (pose.ev), success halo rings (pose.halo) and a
- * ghost dock for the Phase 03 phone (pose.dock). All static geometry; the camera moves through it.
  */
 import * as THREE from "./three-import.js";
 
@@ -115,107 +111,8 @@ export function createEnvironment(cfg, colors) {
     return { line, cfg: p, halfW: 1 };
   });
 
-  /* Story set (Phase 02B) -------------------------------------------------- */
-  const sc = cfg.story || null;
-  const cIvory = new THREE.Color(colors.ivory);
-  const cGold = new THREE.Color(colors.gold);
-  let gates = [];
-  let evCards = [];
-  let rings = [];
-  let grid = null;
-  let dock = null;
-  let haloGroup = null;
-  if (sc) {
-    const unit = new THREE.PlaneGeometry(1, 1);
-    const unitFrame = new THREE.EdgesGeometry(unit);
-    unit.dispose();
-    const lineMat = (opacity) => new THREE.LineBasicMaterial({ color: colors.goldSoft, transparent: true, opacity: opacity, depthWrite: false });
-
-    gates = sc.gates.map((g) => {
-      const line = new THREE.LineSegments(unitFrame, lineMat(g.opacity));
-      line.position.set(g.x, g.y, g.z);
-      line.rotation.y = g.ry;
-      line.scale.set(g.w, g.h, 1);
-      group.add(line);
-      return { line, base: g.opacity };
-    });
-
-    // floor grid: one LineSegments, positions written once
-    const gc = sc.grid;
-    const xLines = Math.floor((gc.halfX * 2) / gc.step) + 1;
-    const zLines = Math.floor((gc.zNear - gc.zFar) / gc.step) + 1;
-    const pts = new Float32Array((xLines + zLines) * 6);
-    let o = 0;
-    for (let i = 0; i < xLines; i++) {
-      const x = -gc.halfX + i * gc.step;
-      pts[o++] = x; pts[o++] = gc.y; pts[o++] = gc.zFar;
-      pts[o++] = x; pts[o++] = gc.y; pts[o++] = gc.zNear;
-    }
-    for (let j = 0; j < zLines; j++) {
-      const z = gc.zFar + j * gc.step;
-      pts[o++] = -gc.halfX; pts[o++] = gc.y; pts[o++] = z;
-      pts[o++] = gc.halfX; pts[o++] = gc.y; pts[o++] = z;
-    }
-    const gridGeo = new THREE.BufferGeometry();
-    gridGeo.setAttribute("position", new THREE.BufferAttribute(pts, 3));
-    grid = new THREE.LineSegments(gridGeo, new THREE.LineBasicMaterial({ color: colors.ivory, transparent: true, opacity: gc.opacity, depthWrite: false }));
-    grid.name = "ugh3d-grid";
-    grid.frustumCulled = false;
-    group.add(grid);
-
-    // evidence frames: faint fill + hairline, lit by pose.ev
-    evCards = sc.evidence.map((e) => {
-      const geo = new THREE.PlaneGeometry(e.w, e.h);
-      const mesh = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: colors.gold, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false }));
-      mesh.position.set(e.x, e.y, e.z);
-      mesh.rotation.y = e.ry;
-      const frame = new THREE.LineSegments(new THREE.EdgesGeometry(geo), new THREE.LineBasicMaterial({ color: colors.goldSoft, transparent: true, opacity: 0, depthWrite: false }));
-      mesh.add(frame);
-      group.add(mesh);
-      return { mesh, frame, baseX: e.x };
-    });
-
-    // halo: concentric circles opening behind the phone dock on success
-    const hc = sc.halo;
-    haloGroup = new THREE.Group();
-    haloGroup.position.set(0, hc.y, hc.z);
-    rings = hc.radii.map((rad) => {
-      const seg = hc.segments;
-      const arr = new Float32Array(seg * 6);
-      for (let i = 0; i < seg; i++) {
-        const a0 = (i / seg) * Math.PI * 2;
-        const a1 = ((i + 1) / seg) * Math.PI * 2;
-        arr[i * 6] = Math.cos(a0) * rad; arr[i * 6 + 1] = Math.sin(a0) * rad; arr[i * 6 + 2] = 0;
-        arr[i * 6 + 3] = Math.cos(a1) * rad; arr[i * 6 + 4] = Math.sin(a1) * rad; arr[i * 6 + 5] = 0;
-      }
-      const geo = new THREE.BufferGeometry();
-      geo.setAttribute("position", new THREE.BufferAttribute(arr, 3));
-      const ring = new THREE.LineSegments(geo, new THREE.LineBasicMaterial({ color: colors.goldSoft, transparent: true, opacity: 0, depthWrite: false }));
-      ring.frustumCulled = false;
-      haloGroup.add(ring);
-      return ring;
-    });
-    group.add(haloGroup);
-
-    // dock: where the Phase 03 phone will appear (hairline + a trace of fill)
-    const dc = sc.dock;
-    const dockLine = new THREE.LineSegments(unitFrame, lineMat(0));
-    const dockFill = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ color: colors.gold, transparent: true, opacity: 0, depthWrite: false }));
-    dockLine.position.set(dc.x, dc.y, dc.z);
-    dockLine.scale.set(dc.w, dc.h, 1);
-    dockFill.position.set(dc.x, dc.y, dc.z - 0.01);
-    dockFill.scale.set(dc.w, dc.h, 1);
-    group.add(dockLine, dockFill);
-    dock = { line: dockLine, fill: dockFill };
-  }
-
-  const smoothstep = (a, b, v) => {
-    const t = Math.min(1, Math.max(0, (v - a) / (b - a)));
-    return t * t * (3 - 2 * t);
-  };
-
   let layoutScale = 1;
-  const pose = { spread: 1, glow: 1 };
+  let pose = { spread: 1, glow: 1 };
 
   function placePanels() {
     panels.forEach((p) => { p.mesh.position.x = p.baseX * layoutScale * pose.spread; });
@@ -236,8 +133,7 @@ export function createEnvironment(cfg, colors) {
    */
   function setPose(next) {
     if (!next) return;
-    pose.spread = next.spread;
-    pose.glow = next.glow;
+    pose = { spread: next.spread, glow: next.glow };
     placePanels();
     placeProps();
     const g = pose.glow;
@@ -246,33 +142,6 @@ export function createEnvironment(cfg, colors) {
       p.frame.material.opacity = Math.min(1, p.baseFrame * g);
     });
     props.forEach((pr) => { pr.line.material.opacity = Math.min(1, pr.cfg.opacity * g); });
-
-    if (!sc) return;
-    // Phase 02B channels (absent in legacy preset poses -> neutral defaults)
-    const warm = next.warm === undefined ? 0.2 : next.warm;
-    const ev = next.ev === undefined ? 0 : next.ev;
-    const halo = Math.min(1.4, Math.max(0, next.halo === undefined ? 0 : next.halo));
-    const dk = Math.min(1, Math.max(0, next.dock === undefined ? 0 : next.dock));
-
-    gates.forEach((gt) => { gt.line.material.opacity = Math.min(1, gt.base * g); });
-    grid.material.opacity = Math.min(1, sc.grid.opacity * (0.7 + 0.3 * g));
-    grid.material.color.copy(cIvory).lerp(cGold, Math.min(1, warm));
-    if (backdrop) backdrop.material.opacity = Math.min(1, cfg.backdrop.opacity * (0.75 + 0.5 * Math.min(1, warm)));
-
-    evCards.forEach((c, i) => {
-      const lit = smoothstep(i - 0.25, i + 0.75, ev);
-      c.mesh.material.opacity = sc.evidenceFill * lit;
-      c.frame.material.opacity = Math.min(1, sc.evidenceFrame * (0.14 + 0.86 * lit) * Math.min(1.2, g));
-      c.mesh.position.x = c.baseX * layoutScale * pose.spread;
-    });
-
-    rings.forEach((ring, i) => {
-      ring.material.opacity = Math.min(1, sc.halo.opacity * halo * (1 - i * 0.22));
-      const sz = 0.55 + 0.45 * Math.min(1, halo) + i * 0.0;
-      ring.scale.set(sz, sz, 1);
-    });
-    dock.line.material.opacity = sc.dock.opacity * dk;
-    dock.fill.material.opacity = 0.05 * dk;
   }
 
   /**

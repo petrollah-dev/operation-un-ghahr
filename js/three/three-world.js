@@ -59,17 +59,6 @@ export function createWorld(options) {
   scene.add(lighting.group, environment.group, particles.points);
   particles.setMotion(reduced ? cfg.reducedMotion.driftScale : 1);
 
-  // One place that turns a pose into lights / fog / particles / environment (called by the director).
-  const fogBase = cfg.fog.density;
-  function applyPose(pose) {
-    environment.setPose(pose);
-    if (pose.key === undefined) return; // legacy preset poses carry no mood channels
-    lighting.setMood(pose);
-    scene.fog.density = fogBase * pose.fog;
-    particles.setMood(pose);
-    if (pose.fov !== undefined) particles.setFov(camera.fov);
-  }
-
   // Phase 02: the director animates only while the loop is continuous; otherwise it snaps.
   const director = createCameraDirector(
     camera,
@@ -80,13 +69,11 @@ export function createWorld(options) {
     },
     {
       cinematography: cfg.cinematography,
-      story: cfg.story,
       canAnimate: function () { return continuous(); },
-      onPose: applyPose
+      onPose: function (pose) { environment.setPose(pose); }
     }
   );
   director.init();
-  director.setReduced(reduced);
 
   /* Sizing -------------------------------------------------------------- */
   let width = 0;
@@ -153,8 +140,6 @@ export function createWorld(options) {
       lastFrameTs = now;
       particles.update(animTime);
       director.advance(dt); // Phase 02: scene tween + scroll parallax (never schedules a frame itself)
-    } else if (director.isStory()) {
-      director.advance(0, true); // Phase 02B: on-demand render (reduced motion, stopped): snap to the scroll pose
     }
 
     renderer.render(scene, camera);
@@ -184,7 +169,6 @@ export function createWorld(options) {
   function applyReduced() {
     reduced = mqReduce.matches;
     particles.setMotion(reduced ? cfg.reducedMotion.driftScale : 1);
-    director.setReduced(reduced); // Phase 02B: tiny camera amplitude, lighting still follows scroll
     if (reduced) director.settle(); // finish any move instantly, drop scroll parallax
     syncLoop();
   }

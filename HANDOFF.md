@@ -1,12 +1,6 @@
 # Handoff
 
-## Phase 02B update (scroll story) — READ FIRST
-The camera is now driven by the scroll position (`js/three/scroll-story.js`, story mode in `camera-director.js`, all numbers in `three-config.js` -> `story`). The Phase 02 preset behaviour remains only as the fallback when the page lacks the expected sections, and as `goToPreset()` overrides.
-**Still never seen with real Three.js.** First action for the next session: serve over HTTP, open in a real browser and scrub the whole page slowly, then fast, then back (`Ugh3D.getStoryState()` shows the stops). Tune by eye in `story.keys` (poses), `story.stops` (where they sit), `story.runways` (empty scroll between scenes), `environment.story` (gate/grid/halo/dock opacities).
-Known visual risks to check first: (1) gate/evidence hairlines behind the evidence text on desktop, (2) floor grid brightness at the bottom of the viewport, (3) halo rings vs the DOM phone on the last scene, (4) fov/roll feel on mobile.
-Tests: `python3 -u tests/phase02b/run.py desktop flow` then `resize mobile reduced fallback` (each < 5 min).
-
-## Earlier state (2026-12-05, Phase 02 session)
+## Current state (2026-12-05, end of session)
 Base site complete. **3D Phase 01 and Phase 02 are implemented and tested against a mock renderer. Nothing 3D has been seen rendering with real Three.js / WebGL** (the build sandbox has no network, so the pinned CDN build cannot load). Phase 03 NOT started.
 
 Do not touch `experience-state.js`, `event-bus.js`, `app.js`.
