@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Operation: Un-Ghahr — مأموریت خروج از منطقه قهر</title>
+  <meta name="author" content="roohi_b.dev" />
+  <meta name="description" content="یک مأموریت کوچک و شوخ‌طبعانه برای خروج از «منطقه قهر». چهار صحنه، یک گوشی و یک پیج اینستاگرام." />
+  <meta name="theme-color" content="#090a0e" />
+  <meta name="color-scheme" content="dark" />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Operation: Un-Ghahr" />
+  <meta property="og:description" content="SYSTEM ALERT · A GIRL IS ANGRY · MISSION: GET OUT OF THE GHAR ZONE." />
+  <meta property="og:image" content="assets/instagram-profile.jpg" />
+
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+  <link rel="preload" href="assets/fonts/Vazirmatn-Regular.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="assets/fonts/Vazirmatn-Bold.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="css/fonts.css" />
+  <link rel="stylesheet" href="css/tokens.css" />
+  <link rel="stylesheet" href="css/layout.css" />
+  <link rel="stylesheet" href="css/components.css" />
+  <link rel="stylesheet" href="css/scenes.css" />
+  <link rel="stylesheet" href="css/responsive.css" />
+  <link rel="stylesheet" href="css/ugh3d.css" />
+
+  <script>
+    // Marks that scripting is on so CSS can hand reveal control to JS.
+    document.documentElement.classList.add('js');
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#experience-ui">پرش به محتوای اصلی</a>
+
+  <!-- =========================================================
+       Ambient layer: CSS lighting + dust.
+       Claude replaces/augments this with the Three.js canvas
+       (#three-canvas) in Phase 01. DOM must never depend on it.
+       ========================================================= -->
+  <div class="ambient" aria-hidden="true">
+    <div class="ambient__dust"></div>
+  </div>
+
+  <!-- Three.js layer (Phase 01). Decorative only; pointer-events: none.
+       Removed automatically if WebGL / Three.js is unavailable. -->
+  <div class="ugh3d-layer" aria-hidden="true">
+    <canvas id="three-canvas" class="ugh3d-canvas"></canvas>
+  </div>
+
+  <main id="experience-root" class="experience" data-act="intro">
+    <!-- ============ SCENE 01 — SYSTEM ALERT ============ -->
+    <section
+      class="scene scene--intro"
+      id="scene-intro"
+      data-scene="intro"
+      aria-labelledby="intro-title"
+    >
+      <div class="scene__inner">
+        <p class="sys-indicator" data-reveal="fade">
+          <span class="sys-indicator__dot" aria-hidden="true"></span>
+          <span>signal locked</span>
+        </p>
+
+        <article class="alert-panel glass" data-reveal="scale">
+          <p class="alert-panel__kicker" dir="ltr">SYSTEM ALERT</p>
+
+          <h1 class="alert-panel__title" id="intro-title" dir="ltr" lang="en">
+            A GIRL IS <em>ANGRY.</em>
+          </h1>
+
+          <p class="alert-panel__mission">
+            <b dir="ltr">MISSION</b>
+            <span class="ltr-line" dir="ltr" lang="en">GET OUT OF THE GHAR ZONE.</span>
+          </p>
+
+          <a class="alert-panel__scroll" href="#scene-evidence" data-scroll-to="evidence">
+            گزارش جرم را ببین
+            <span aria-hidden="true">↓</span>
+          </a>
+        </article>
+      </div>
+    </section>
+
+    <!-- ============ SCENE 02 — THE CRIME ============ -->
+    <section
+      class="scene scene--evidence"
+      id="scene-evidence"
+      data-scene="evidence"
+      aria-labelledby="evidence-title"
+    >
+      <div class="scene__inner">
+        <header class="evidence-head" data-reveal="fade">
+          <p class="act-label">scene 02 · the crime</p>
+          <h2 class="evidence-head__title" id="evidence-title">پرونده‌ی جرم</h2>
+          <p class="evidence-head__sub">
+            سه مدرک، به ترتیب زمانی. لطفاً با دقت بررسی کنید. (یا نکنید، فرقی نمی‌کند.)
+          </p>
+        </header>
+
+        <ol class="evidence-grid" aria-label="مدارک پرونده">
+          <li class="evidence-card" data-reveal style="--reveal-delay: 0ms">
+            <div class="evidence-card__meta">
+              <span class="evidence-card__index" aria-hidden="true">01</span>
+              <span>evidence · 19:12</span>
+            </div>
+            <p class="evidence-card__quote">«گریه کن!»</p>
+          </li>
+
+          <li class="evidence-card" data-reveal style="--reveal-delay: 140ms">
+            <div class="evidence-card__meta">
+              <span class="evidence-card__index" aria-hidden="true">02</span>
+              <span>reply · 19:13</span>
+            </div>
+            <p class="evidence-card__quote">«وای مثانم پر از اشک شد!»</p>
+          </li>
+
+          <li class="evidence-card evidence-card--alert" data-reveal style="--reveal-delay: 280ms">
+            <div class="evidence-card__meta">
+              <span class="evidence-card__index" aria-hidden="true">03</span>
+              <span>verdict · 19:14</span>
+            </div>
+            <p class="evidence-card__quote">«قهرم!»</p>
+          </li>
+        </ol>
+
+        <p class="error-banner" dir="ltr" lang="en" data-reveal role="status">
+          ERROR 404: FORGIVENESS NOT FOUND.
+        </p>
+
+        <a class="btn btn--ghost" href="#scene-forgiveness" data-scroll-to="forgiveness" data-reveal="fade">
+          بریم سراغ پروتکل بخشش
+        </a>
+      </div>
+    </section>
+
+    <!-- ============ SCENE 03 — THE FORGIVENESS PROTOCOL ============ -->
+    <section
+      class="scene scene--forgiveness"
+      id="scene-forgiveness"
+      data-scene="forgiveness"
+      aria-labelledby="protocol-title"
+    >
+      <div class="scene__inner">
+        <p class="act-label" data-reveal="fade">scene 03 · forgiveness protocol</p>
+
+        <article
+          class="protocol glass"
+          id="experience-ui"
+          data-mood="neutral"
+          data-state="intro"
+          aria-labelledby="protocol-title"
+        >
+          <span class="protocol__ambient-ring" aria-hidden="true"></span>
+
+          <h2 class="visually-hidden" id="protocol-title">پروتکل بخشش</h2>
+
+          <div class="protocol__head" dir="ltr">
+            <span>forgiveness protocol</span>
+            <span aria-hidden="true">·</span>
+            <span class="protocol__step" id="protocol-step" aria-hidden="true">00 / 05</span>
+          </div>
+
+          <div class="protocol__meters" id="protocol-meters" aria-hidden="true">
+            <span class="protocol__meter"></span>
+            <span class="protocol__meter"></span>
+            <span class="protocol__meter"></span>
+            <span class="protocol__meter"></span>
+            <span class="protocol__meter"></span>
+          </div>
+
+          <!-- Reserved-height text area: the typewriter never shifts layout -->
+          <div class="typewriter" id="typewriter" style="--tw-lines: 4" role="status" aria-live="polite">
+            <p class="typewriter__text" id="typewriter-text"></p><span class="typewriter__caret" aria-hidden="true"></span>
+          </div>
+
+          <div class="choices" role="group" aria-label="انتخاب شما">
+            <button class="btn btn--primary choice" id="choice-yes" type="button">
+              آره بخشیدم
+            </button>
+            <button class="btn btn--ghost choice" id="choice-no" type="button">
+              نه نبخشیدم
+            </button>
+          </div>
+
+          <p class="protocol__hint" id="protocol-hint" aria-live="polite"></p>
+
+          <!-- Escape hatch: only shown after the fifth rejection -->
+          <div class="protocol__escape" id="protocol-escape" hidden>
+            <p>باشه، نمی‌خوام تحت فشارت بذارم. هر وقت دوست داشتی جواب بده؛ این مأموریت قرار بود فقط یه لبخند باشه. 😊</p>
+            <div class="success-actions">
+              <a class="btn btn--primary" href="#scene-instagram" data-scroll-to="instagram" data-skip-forgiveness>
+                دیدن پیج، بدون بخشیدن
+              </a>
+              <button class="btn btn--quiet" id="choice-restart" type="button">
+                برگرد به اول مأموریت
+              </button>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ============ SCENE 04 — MISSION ACCOMPLISHED + INSTAGRAM ============ -->
+    <section
+      class="scene scene--instagram"
+      id="scene-instagram"
+      data-scene="instagram"
+      aria-labelledby="success-title"
+    >
+      <div class="scene__inner">
+        <p class="success-badge" data-reveal="fade" aria-hidden="true" dir="ltr">mission accomplished</p>
+
+        <h2 class="success-title" id="success-title" data-reveal dir="ltr" lang="en">MISSION ACCOMPLISHED!</h2>
+
+        <p class="success-sub" data-reveal>
+          منطقه قهر آزاد شد. بابت صبر و لبخندت ممنون.
+        </p>
+
+        <div class="invite">
+          <p class="invite__text" data-reveal>
+            این پیج اینستای منه، خوشحال می‌شم اسم خوشگلت تو لیست حامی‌هام باشه 💛
+          </p>
+
+          <div class="phone-stage" data-reveal="scale">
+            <a
+              class="phone"
+              id="phone-link"
+              href="https://www.instagram.com/roohi_b.dev/"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="باز کردن پیج اینستاگرام roohi_b.dev در تب جدید"
+            >
+              <span class="phone__screen">
+                <span class="phone__island" aria-hidden="true"></span>
+                <img
+                  class="phone__shot"
+                  src="assets/instagram-profile.jpg"
+                  alt="تصویر واقعی صفحه اینستاگرام roohi_b.dev"
+                  width="1080"
+                  height="1960"
+                  loading="lazy"
+                  decoding="async"
+                />
+                <span class="phone__glare" aria-hidden="true"></span>
+                <span class="phone__badge" aria-hidden="true">@roohi_b.dev</span>
+              </span>
+            </a>
+          </div>
+
+          <!-- Shown instead of the 3D-ish device when motion is reduced -->
+          <div class="phone-fallback" id="phone-fallback" hidden>
+            <img
+              src="assets/instagram-profile.jpg"
+              alt="تصویر واقعی صفحه اینستاگرام roohi_b.dev"
+              width="1080"
+              height="1960"
+              loading="lazy"
+              decoding="async"
+            />
+          </div>
+
+          <div class="invite__actions" data-reveal>
+            <a
+              class="btn btn--primary"
+              id="profile-link"
+              href="https://www.instagram.com/roohi_b.dev/"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              باز کردن پیج اینستاگرام
+            </a>
+            <span class="invite__handle" dir="ltr">instagram.com/roohi_b.dev</span>
+          </div>
+
+          <p class="success-sub" data-reveal>
+            فالو کردن کاملاً اختیاریه؛ بخشش و فالو دو چیز جدا هستن. 💛
+          </p>
+        </div>
+
+        <div class="success-actions" data-reveal="fade">
+          <a class="btn btn--quiet" href="#scene-intro" id="replay-link">پخش دوباره از اول</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p class="site-footer__line">
+      <span>از وقتی که گذاشتی ممنون 💛</span>
+      <a href="https://www.instagram.com/roohi_b.dev/" target="_blank" rel="noopener noreferrer" dir="ltr">
+        @roohi_b.dev
+      </a>
+      <span aria-hidden="true">·</span>
+      <span dir="ltr">Operation: Un-Ghahr</span>
+    </p>
+  </footer>
+
+  <!-- Gold burst layer (populated by js/burst.js) -->
+  <div class="burst" id="burst-layer" aria-hidden="true"></div>
+
+  <!-- =========================================================
+       Scripts — all deferred, none blocking.
+       GSAP is pinned and optional: if the CDN is unreachable the
+       site falls back to CSS-driven reveals (js/dom-animations.js).
+       ========================================================= -->
+  <script defer src="js/event-bus.js"></script>
+  <script defer src="js/typewriter.js"></script>
+  <script defer src="js/burst.js"></script>
+  <script defer src="js/experience-state.js"></script>
+  <script defer src="js/dom-animations.js"></script>
+  <script defer src="js/app.js"></script>
+  <!-- 3D layer: ES module, loads Three.js (pinned, see js/three/three-import.js)
+       after page load. The experience never depends on it. -->
+  <script type="module" src="js/three/index.js"></script>
+</body>
+</html>
