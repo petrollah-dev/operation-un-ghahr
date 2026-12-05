@@ -57,3 +57,6 @@ Tests run 2026-12-05 (mock renderer): fallback 3/3, desktop 31/31, reduced 8/8, 
 - Original open items: fifth rejection wording confirmation; optional audio.
 - `ugh:reset` is now documented as an optional replay event in docs/05.
 - QA review: `node tests/phase02/director_sim.mjs` PASS (including manual-camera/scroll regression); `node tests/phase02/choreography_sim.mjs` PASS; `python tests/phase02/layout_review.py` PASS with no overlap/backdrop issues; JS syntax, Python compilation, HTML local references and CSS parse checks PASS. Browser/real-GPU checks remain outstanding.
+
+## Cinematic polish (DOM layer) - 2026-12-05
+Done: whole-line dissolve + gradual typing, cinema.js/cinema.css (see docs/12). Checked in real Chromium (Three.js blocked/mock): intro, evidence, 3 refusals, success, replay, reduced motion, mobile 390px - no page errors, no horizontal scroll, panel height stable. Phase02 browser suite is timing-sensitive on software raster (different tests fail per run, incl. on the untouched baseline); fps probe after mitigations is close to baseline. Real GPU / real Three.js still NOT verified.

@@ -53,8 +53,8 @@
     speed: reduced ? 0 : 40,
     eraseSpeed: reduced ? 0 : 18,
     startDelay: reduced ? 0 : 340,
-    eraseDelay: reduced ? 0 : 750,
-    settleDelay: reduced ? 0 : 320
+    eraseDelay: 0,
+    settleDelay: reduced ? 0 : 200
   });
 
   /* ------------------------------------------------------------------
@@ -230,7 +230,7 @@
       .then(function () {
         if (myToken !== introToken) return;
         if (!state.askQuestion()) return false;
-        return typer.replace(Messages.question, { speed: reduced ? 0 : 46 });
+        return typer.replace(Messages.question, { speed: reduced ? 0 : 46, startDelay: reduced ? 0 : 140 });
       })
       .then(function (ok) {
         if (!ok || myToken !== introToken) return;
@@ -249,7 +249,7 @@
     hint("");
 
     typer
-      .replace(payload.message, { speed: reduced ? 0 : 38 })
+      .replace(payload.message, { speed: reduced ? 0 : 38, startDelay: reduced ? 0 : 140 })
       .then(function (ok) {
         if (!ok || myToken !== rejectionToken) return;
         state.unlock();
@@ -292,7 +292,7 @@
     document.title = "MISSION ACCOMPLISHED — Operation: Un-Ghahr";
 
     typer
-      .replace("بخشیدی؟ مرسی. 🎉", { speed: reduced ? 0 : 34 })
+      .replace("بخشیدی؟ مرسی. 🎉", { speed: reduced ? 0 : 34, startDelay: reduced ? 0 : 140 })
       .then(function () {
         return new Promise(function (r) {
           window.setTimeout(r, reduced ? 60 : 700);
@@ -466,6 +466,6 @@
     state: state,
     scrollToScene: scrollToScene,
     reset: resetAll,
-    version: "1.0.0"
+    version: "1.1.0"
   };
 })();

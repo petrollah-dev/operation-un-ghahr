@@ -45,3 +45,6 @@ Do not touch `experience-state.js`, `event-bus.js`, `app.js`.
 - GSAP: `UghAnimations.ensureGsap()` is never called, so the CSS reveal fallback always runs (unchanged).
 - Asset references were normalized to the actual `assets/instagram-profile.jpg` file during QA.
 - On portrait phones the large side panels (Phase 01) are off-screen; only the centre panel and props give depth there.
+
+## Cinematic layer note
+cinema.js only observes `data-act`, `#protocol-step` and `--mood-tension`; it never calls the state machine. Remove the `cine-on` class script in <head> + cinema.css/js to disable it entirely.
